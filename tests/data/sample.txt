@@ -1,0 +1,18 @@
+Retrieval-Augmented Generation (RAG) is a technique that combines a
+retrieval system with a language model. Instead of relying purely on what
+a large language model memorized during training, RAG first searches a
+knowledge base for relevant passages, then feeds those passages to the
+model as context before it generates an answer.
+
+This project implements a fully local RAG pipeline. Documents are split
+into overlapping chunks, each chunk is embedded into a vector using the
+Ollama "nomic-embed-text" model, and the resulting vectors are stored in
+PostgreSQL using the pgvector extension. When a user asks a question, the
+question is embedded the same way, and pgvector's cosine similarity search
+finds the most relevant chunks. Those chunks are inserted into a prompt
+that is sent to a local Ollama chat model (such as llama3.1 or mistral),
+which is instructed to answer only from the provided context.
+
+If the retrieved context does not contain enough information to answer a
+question, the system is instructed to say so explicitly rather than
+guessing or hallucinating an answer.
